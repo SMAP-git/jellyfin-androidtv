@@ -964,6 +964,20 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         skip(-prefs.get(UserSettingPreferences.Companion.getSkipBackLength()));
     }
 
+    public boolean canPreviewSeek() {
+        return hasInitializedVideoManager() && (isPlaying() || isPaused()) && mVideoManager.isSeekable();
+    }
+
+    // Moves the picture without changing the play/pause state
+    public void previewSeek(long pos) {
+        if (!canPreviewSeek()) return;
+        mHandler.removeCallbacks(skipRunnable);
+        currentSkipPos = 0;
+        mSeekPosition = pos;
+        mCurrentPosition = pos;
+        mVideoManager.seekTo(pos);
+    }
+
     public void seek(long pos) {
         seek(pos, false);
     }
