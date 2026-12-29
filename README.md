@@ -3,6 +3,62 @@
 
 ---
 
+## Jellyfin by SMAP – what is different in this fork
+
+This is a personal fork of the official
+[jellyfin/jellyfin-androidtv](https://github.com/jellyfin/jellyfin-androidtv)
+client, based on upstream commit `5e0245423`. It only changes the video
+player; everything else is identical to the official app. The modified app
+installs side by side with the official one (package
+`org.jellyfin.androidtv.debug`) and shows up on the launcher as
+**Jellyfin by SMAP**.
+
+| # | Change | Files |
+|---|--------|-------|
+| 1 | **Subtitles can be shown in the black bars.** Upstream draws subtitles only inside the picture area, so with letterboxed films the subtitle position setting cannot push them into the black bars. The subtitle view is now attached to the whole player surface. ASS/SSA subtitles are left untouched because their positions are relative to the picture. | `ui/playback/VideoManager.java` |
+| 2 | **Live picture while seeking.** Upstream freezes the frame while you press forward/back and only jumps when you press play. Now the player pauses and seeks to the selected position as you scrub (debounced by 200 ms). Confirming keeps the position and restores the previous play/pause state; cancelling with *Back* returns to where you started. Streams that cannot be seeked (some transcodes) keep the old behaviour. | `ui/playback/PlaybackController.java`, `ui/playback/overlay/CustomPlaybackFragmentGlueHost.kt` |
+| 3 | **Subtitles move above the playback controls.** While the OSD is visible the subtitles are lifted so the controls do not cover them; when the OSD hides they return to the configured position. | `ui/playback/CustomPlaybackOverlayFragment.java`, `ui/playback/VideoManager.java` |
+| 4 | **Playback controls sit lower on the screen.** Leanback's bottom paddings (28 dp / 20 dp) are overridden to 4 dp, and the OSD height used for change #3 is reduced from 32 % to 24 % of the screen. | `res/values/playback_osd.xml`, `ui/playback/VideoManager.java` |
+| 5 | **Launcher name** of the debug build changed from "Jellyfin Debug" to "Jellyfin by SMAP". | `res/values/strings.xml` |
+
+### Downloads
+
+* Ready-to-install APK (`Jellyfin_by_SMAP.apk`) and the patch files are
+  attached to the [releases of this fork](https://github.com/SMAP-git/jellyfin-androidtv/releases).
+* The individual patches against upstream live in [`patches/`](patches/):
+  `01-subtitles-in-black-bars.patch`, `02-live-seek-preview.patch`,
+  `03-subtitles-above-osd.patch`, `04-lower-osd.patch`, together with
+  `apply-patches.sh` (applies them in order to a clean upstream checkout)
+  and `build-apk.sh` (builds the APK).
+
+### Installing on an Android TV / NVIDIA Shield
+
+1. On the TV enable *Developer options* → *Network debugging* and note its IP.
+2. On your computer:
+
+```sh
+adb connect <TV-IP>:5555
+adb install -r Jellyfin_by_SMAP.apk
+```
+
+### Building it yourself
+
+Requires JDK 21 and an Android SDK with platform 37.1 and build-tools 37.
+
+```sh
+git clone https://github.com/SMAP-git/jellyfin-androidtv.git
+cd jellyfin-androidtv
+export JAVA_HOME=/path/to/jdk-21 ANDROID_HOME=/path/to/Android/Sdk
+./patches/build-apk.sh
+```
+
+To apply the changes to a fresh upstream checkout instead, run
+`./patches/apply-patches.sh /path/to/upstream/jellyfin-androidtv`.
+
+The original upstream README follows.
+
+---
+
 <p align="center">
 <img alt="Logo banner" src="https://raw.githubusercontent.com/jellyfin/jellyfin-ux/master/branding/SVG/banner-logo-solid.svg?sanitize=true"/>
 <br/><br/>

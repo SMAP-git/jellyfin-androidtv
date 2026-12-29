@@ -1,0 +1,52 @@
+diff --git a/app/src/main/java/org/jellyfin/androidtv/ui/playback/CustomPlaybackOverlayFragment.java b/app/src/main/java/org/jellyfin/androidtv/ui/playback/CustomPlaybackOverlayFragment.java
+index a362e9a44..0387fed70 100644
+--- a/app/src/main/java/org/jellyfin/androidtv/ui/playback/CustomPlaybackOverlayFragment.java
++++ b/app/src/main/java/org/jellyfin/androidtv/ui/playback/CustomPlaybackOverlayFragment.java
+@@ -720,6 +720,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
+ 
+         binding.topPanel.startAnimation(slideDown);
+         mIsVisible = true;
++        updateSubtitlePosition();
+         binding.skipOverlay.setSkipUiEnabled(!mIsVisible && !mGuideVisible && !mPopupPanelVisible);
+     }
+ 
+@@ -729,9 +730,17 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
+ 
+         mIsVisible = false;
+         binding.topPanel.startAnimation(fadeOut);
++        updateSubtitlePosition();
+         binding.skipOverlay.setSkipUiEnabled(!mIsVisible && !mGuideVisible && !mPopupPanelVisible);
+     }
+ 
++    private void updateSubtitlePosition() {
++        PlaybackController controller = playbackControllerContainer.getValue().getPlaybackController();
++        if (controller != null && controller.mVideoManager != null) {
++            controller.mVideoManager.setSubtitlesAboveOsd(mIsVisible);
++        }
++    }
++
+     private void showChapterPanel() {
+         setFadingEnabled(false);
+         binding.popupArea.startAnimation(showPopup);
+diff --git a/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java b/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
+index 02d340d98..80b533d0f 100644
+--- a/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
++++ b/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
+@@ -379,6 +379,17 @@ public class VideoManager {
+         return canSeek;
+     }
+ 
++    // Bottom area of the screen covered by the playback controls, as a fraction of its height
++    private static final float OSD_HEIGHT_FRACTION = 0.32f;
++
++    public void setSubtitlesAboveOsd(boolean osdVisible) {
++        if (mExoPlayerView == null) return;
++
++        float offset = userPreferences.get(UserPreferences.Companion.getSubtitlesOffsetPosition());
++        if (osdVisible) offset = Math.max(offset, OSD_HEIGHT_FRACTION);
++        mExoPlayerView.getSubtitleView().setBottomPaddingFraction(offset);
++    }
++
+     public long seekTo(long pos) {
+         if (!isInitialized())
+             return -1;

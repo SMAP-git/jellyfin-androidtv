@@ -1,0 +1,35 @@
+diff --git a/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java b/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
+index 3be5cb2f0..02d340d98 100644
+--- a/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
++++ b/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
+@@ -11,6 +11,7 @@ import android.net.Uri;
+ import android.os.Handler;
+ import android.util.TypedValue;
+ import android.view.View;
++import android.view.ViewGroup;
+ import android.widget.FrameLayout;
+ 
+ import androidx.annotation.NonNull;
+@@ -129,13 +130,21 @@ public class VideoManager {
+                 strokeColor,
+                 TypefaceCompat.create(activity, Typeface.DEFAULT, textWeight, false)
+         );
++        // PlayerView places the subtitle view inside the video frame. Move it to the PlayerView
++        // itself so it covers the whole player, including the black bars.
++        ViewGroup videoFrame = (ViewGroup) mExoPlayerView.getSubtitleView().getParent();
++        videoFrame.removeView(mExoPlayerView.getSubtitleView());
++        mExoPlayerView.addView(mExoPlayerView.getSubtitleView(), new FrameLayout.LayoutParams(
++                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
++
+         mExoPlayerView.getSubtitleView().setFixedTextSize(TypedValue.COMPLEX_UNIT_DIP, userPreferences.get(UserPreferences.Companion.getSubtitlesTextSize()));
+         mExoPlayerView.getSubtitleView().setBottomPaddingFraction(userPreferences.get(UserPreferences.Companion.getSubtitlesOffsetPosition()));
+         mExoPlayerView.getSubtitleView().setStyle(subtitleStyle);
+ 
+         if (assHandler != null) {
+             assHandler.init(mExoPlayer);
+-            mExoPlayerView.getSubtitleView().addView(new AssSubtitleView(mActivity, assHandler));
++            // ASS positions are relative to the picture, so this stays in the video frame
++            videoFrame.addView(new AssSubtitleView(mActivity, assHandler));
+         }
+ 
+         mExoPlayer.addListener(new Player.Listener() {

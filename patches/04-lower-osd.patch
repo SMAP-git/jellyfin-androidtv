@@ -1,0 +1,25 @@
+diff --git a/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java b/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
+index 80b533d0f..f0c289c86 100644
+--- a/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
++++ b/app/src/main/java/org/jellyfin/androidtv/ui/playback/VideoManager.java
+@@ -380,7 +380,7 @@ public class VideoManager {
+     }
+ 
+     // Bottom area of the screen covered by the playback controls, as a fraction of its height
+-    private static final float OSD_HEIGHT_FRACTION = 0.32f;
++    private static final float OSD_HEIGHT_FRACTION = 0.24f;
+ 
+     public void setSubtitlesAboveOsd(boolean osdVisible) {
+         if (mExoPlayerView == null) return;
+diff --git a/app/src/main/res/values/playback_osd.xml b/app/src/main/res/values/playback_osd.xml
+new file mode 100644
+index 000000000..2a2e4ae81
+--- /dev/null
++++ b/app/src/main/res/values/playback_osd.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources xmlns:tools="http://schemas.android.com/tools">
++    <!-- Overrides of Leanback's spacing (28dp and 20dp) to place the playback controls lower -->
++    <dimen name="lb_playback_controls_padding_bottom" tools:override="true">4dp</dimen>
++    <dimen name="lb_playback_transport_control_row_padding_bottom" tools:override="true">4dp</dimen>
++</resources>
