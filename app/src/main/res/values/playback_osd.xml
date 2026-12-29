@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Overrides of Leanback's spacing (28dp and 20dp) to place the playback controls lower -->
+    <dimen name="lb_playback_controls_padding_bottom" tools:override="true">4dp</dimen>
+    <dimen name="lb_playback_transport_control_row_padding_bottom" tools:override="true">4dp</dimen>
+</resources>

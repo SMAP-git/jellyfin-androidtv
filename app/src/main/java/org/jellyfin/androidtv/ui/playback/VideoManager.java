@@ -380,7 +380,7 @@ public class VideoManager {
     }
 
     // Bottom area of the screen covered by the playback controls, as a fraction of its height
-    private static final float OSD_HEIGHT_FRACTION = 0.32f;
+    private static final float OSD_HEIGHT_FRACTION = 0.24f;
 
     public void setSubtitlesAboveOsd(boolean osdVisible) {
         if (mExoPlayerView == null) return;
