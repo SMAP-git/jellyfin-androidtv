@@ -720,6 +720,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
 
         binding.topPanel.startAnimation(slideDown);
         mIsVisible = true;
+        updateSubtitlePosition();
         binding.skipOverlay.setSkipUiEnabled(!mIsVisible && !mGuideVisible && !mPopupPanelVisible);
     }
 
@@ -729,7 +730,15 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
 
         mIsVisible = false;
         binding.topPanel.startAnimation(fadeOut);
+        updateSubtitlePosition();
         binding.skipOverlay.setSkipUiEnabled(!mIsVisible && !mGuideVisible && !mPopupPanelVisible);
+    }
+
+    private void updateSubtitlePosition() {
+        PlaybackController controller = playbackControllerContainer.getValue().getPlaybackController();
+        if (controller != null && controller.mVideoManager != null) {
+            controller.mVideoManager.setSubtitlesAboveOsd(mIsVisible);
+        }
     }
 
     private void showChapterPanel() {

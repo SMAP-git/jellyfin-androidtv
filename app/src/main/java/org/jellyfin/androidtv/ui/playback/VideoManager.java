@@ -379,6 +379,17 @@ public class VideoManager {
         return canSeek;
     }
 
+    // Bottom area of the screen covered by the playback controls, as a fraction of its height
+    private static final float OSD_HEIGHT_FRACTION = 0.32f;
+
+    public void setSubtitlesAboveOsd(boolean osdVisible) {
+        if (mExoPlayerView == null) return;
+
+        float offset = userPreferences.get(UserPreferences.Companion.getSubtitlesOffsetPosition());
+        if (osdVisible) offset = Math.max(offset, OSD_HEIGHT_FRACTION);
+        mExoPlayerView.getSubtitleView().setBottomPaddingFraction(offset);
+    }
+
     public long seekTo(long pos) {
         if (!isInitialized())
             return -1;
